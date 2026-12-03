@@ -1,0 +1,103 @@
+---
+title: "The Growing Popularity of the WNBA"
+author: "Ella Cave"
+date: '12-05-2026'
+image: "image.png"
+format: 
+  html:
+    code-fold: true
+---
+
+The WNBA has been a big topic of conversation these past couple of years. As the league grows in popularity, the attendance, nationally televised games, and the teams' performances can help show what's contributing to that. Looking at the numbers from 2022 and 2026 paints a better picture of how much the WNBA has grown. 
+
+Now, what does that attendance look like for the WNBA? Does it actually show a difference or not? 
+
+
+```{r}
+library(tidyverse)
+library(wehoop)
+
+wnba_schedule <- wehoop::load_wnba_schedule(seasons = 2022:2026) 
+
+wnba_season_attendance <- wnba_schedule |> 
+  filter(season >= 2022, season <= 2026) |>
+  group_by(season) |>
+  summarize(avg_attendance = mean(attendance, na.rm = TRUE))
+
+wnba_2026 <- wnba_season_attendance |> 
+  filter(season == 2026)
+
+ggplot() +
+  geom_bar(data = wnba_season_attendance, 
+           aes(x= season, weight= avg_attendance)) + geom_bar(data = wnba_2026,
+            aes(x= season, weight= avg_attendance), fill = "red") +
+  labs(
+    x="Season", 
+    y="Average Game Attendance", 
+    title="WNBA Attendance Climbs", 
+    subtitle="Average game attendance has increased by more than 5,000 fans since 2022.", 
+    caption="Source: Wehoop | By Ella Cave"
+    ) + 
+  theme_minimal() + 
+  theme(
+    plot.title = element_text(size = 20, face = "bold"),
+    axis.title = element_text(size = 8), 
+    plot.subtitle = element_text(size=10), 
+    panel.grid.minor = element_blank(),
+    plot.title.position = "plot"
+    ) 
+```
+
+
+Attendance is almost clear, meaning if any team is getting enough attention from fans. In our case, it shows how the WNBA has grown. 
+
+In 2022 the teams averaged about 5,898 fans per game, and by 2026 that number increased to a little more than 11,500 fans per game. This is an increase of 95.01% in fans in just four seasons, and in 2023 and 2024 it was the biggest spike in attendance with a little over 3,000 fans. 
+
+The way the WNBA is growing shows through its attendance. But just how many people were watching from home on TV? Because that was just in-person attendance. 
+
+
+```{r}
+wnba_schedule |>
+  select(season, broadcast_market, broadcast_name)
+
+national <- wnba_schedule |>
+  filter(broadcast_market == "national")
+
+national_average <- national |>
+  group_by(season, broadcast_name) |>
+  summarize(games = n())
+
+ion <- national_average |>
+  filter(broadcast_name == "ION")
+
+nba_tv <- national_average |>
+  filter(broadcast_name == "NBA TV")
+
+other <- national_average |>
+  filter(broadcast_name != "ION", broadcast_name != "NBA TV") 
+
+ggplot() + 
+  geom_line(data=other, aes(x=season, y=games, group=broadcast_name), color="grey") +
+  geom_line(data=ion, aes(x=season, y=games), color="red") +
+  geom_line(data=nba_tv, aes(x=season, y=games), color="darkblue") +
+  geom_text(data=ion |> filter(season == 2025), aes(x=season, y=games, label="ION"), color="black", size=3) +
+geom_text(data=nba_tv |> filter(season == 2025), aes(x=season, y=games, label="NBA TV"), color="black", size=3) +
+  labs(
+    x="Season", 
+    y="Number of Nationally Televised Games", 
+    title="National TV coverage expands the WNBA's reach", 
+    subtitle="Comparing the number of nationally televised games across broadcast networks from 2022 to 2026.", 
+    caption="Source: Wehoop | By Ella Cave"
+    ) + 
+  theme_minimal() + 
+  theme(
+    plot.title = element_text(size = 16, face = "bold"),
+    axis.title = element_text(size = 8), 
+    plot.subtitle = element_text(size=10), 
+    panel.grid.minor = element_blank(),
+    plot.title.position = "plot"
+    ) 
+
+```
+
+
