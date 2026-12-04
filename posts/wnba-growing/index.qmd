@@ -1,7 +1,7 @@
 ---
 title: "The Growing Popularity of the WNBA"
 author: "Ella Cave"
-date: '12-05-2026'
+date: '2026-12-06'
 image: "image.png"
 format: 
   html:
