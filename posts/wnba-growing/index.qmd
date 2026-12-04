@@ -12,7 +12,6 @@ The WNBA has been a big topic of conversation these past couple of years. As the
 
 Now, what does that attendance look like for the WNBA? Does it actually show a difference or not? 
 
-
 ```{r}
 library(tidyverse)
 library(wehoop)
@@ -48,13 +47,11 @@ ggplot() +
     ) 
 ```
 
+Attendance is almost a clear indication of whether any team is getting enough attention from fans. In our case, it shows how the WNBA has grown. 
 
-Attendance is almost clear, meaning if any team is getting enough attention from fans. In our case, it shows how the WNBA has grown. 
-
-In 2022 the teams averaged about 5,898 fans per game, and by 2026 that number increased to a little more than 11,500 fans per game. This is an increase of 95.01% in fans in just four seasons, and in 2023 and 2024 it was the biggest spike in attendance with a little over 3,000 fans. 
+In 2022 the teams averaged about 5,898 fans per game, and by 2026 that number increased to a little more than 11,500 fans per game. That's a 95.01% increase in just four seasons, and in 2023 and 2024 it was the biggest spike in attendance, adding a little over 3,000 fans. 
 
 The way the WNBA is growing shows through its attendance. But just how many people were watching from home on TV? Because that was just in-person attendance. 
-
 
 ```{r}
 wnba_schedule |>
@@ -84,8 +81,8 @@ ggplot() +
 geom_text(data=nba_tv |> filter(season == 2025), aes(x=season, y=games, label="NBA TV"), color="black", size=3) +
   labs(
     x="Season", 
-    y="Number of Nationally Televised Games", 
-    title="National TV coverage expands the WNBA's reach", 
+    y="Nationally Televised Games", 
+    title="National TV coverage grows for the WNBA", 
     subtitle="Comparing the number of nationally televised games across broadcast networks from 2022 to 2026.", 
     caption="Source: Wehoop | By Ella Cave"
     ) + 
@@ -99,5 +96,77 @@ geom_text(data=nba_tv |> filter(season == 2025), aes(x=season, y=games, label="N
     ) 
 
 ```
+
+National television coverage is a very rewarding way to look at whether any team or show is growing through viewership. I think having these WNBA games on TV can be very beneficial to viewers who can’t travel or attend in person. 
+
+Looking at the number of nationally televised games from 2022 to 2026 shows that there's been a lot more exposure to the WNBA these past few seasons. 
+
+The number of games being televised is important, and even though it does really tell us how many people are watching, it gives us another way to see how much attention and publicity the WNBA is getting. 
+
+Now, NBA TV and ION are both sports broadcasting channels and are the top channels that televised the WNBA in those selected years. I thought it was surprising to see that NBA TV had decreased nationally televising the WNBA since 2022 and ION went up. Only because NBA TV only focuses on basketball. I guess in 2026 NBA TV hasn’t televised many games though. 
+
+No matter what, it doesn’t change the fact of how much attendance has gone up since 2022. I want to see if the points the WNBA teams are scoring at home have a tie-in with this popularity trend. Does it line up more with the attendance numbers or the decrease in nationally televised games? 
+
+```{r}
+team_box <- wehoop::load_wnba_team_box() 
+
+team_box <- team_box |>
+  filter(
+    season >= 2022 &
+    season <= 2026 &
+    team_display_name != "TEAM COOP" &  team_display_name != "TEAM SPOON")
+
+team_averages <- team_box |>
+  group_by(team_name, team_display_name) |>
+  summarize(
+    avg_points = mean(team_score, na.rm=TRUE))
+
+team_attendance <- wnba_schedule |>
+  filter(season >= 2022 & season <= 2026) |>
+  group_by(home_name) |> summarize( avg_attendance = mean(attendance, na.rm=TRUE))
+
+team_scatterplot <- inner_join(
+  team_averages, team_attendance, by = c("team_name" = "home_name"))
+
+top_teams <- team_scatterplot |> 
+   ungroup() |>
+  top_n(3, avg_points)
+
+top_attendance <- team_scatterplot |> 
+  ungroup() |>
+  top_n(3, avg_attendance)
+
+ggplot() +
+  geom_point(data=team_scatterplot, 
+   aes(x=avg_points, y=avg_attendance), color="grey") +
+  geom_point(data=top_teams, 
+   aes(x=avg_points, y=avg_attendance, color=team_display_name)) +
+  geom_smooth(data=team_scatterplot, 
+   aes(x=avg_points, y=avg_attendance), method="lm") +
+  theme_minimal() +
+  labs( 
+    color="Highest Scoring Teams",
+    x="Average Points Scored", 
+    y="Average Home Attendance", 
+    title="Does Scoring Impact WNBA Attendance?", 
+    subtitle="Comparing WNBA teams from 2022 to 2026.",
+    caption="Source: Wehoop | By Ella Cave"
+  ) + 
+  theme(
+    plot.title = element_text(size = 16, face = "bold"),
+    axis.title = element_text(size = 8), 
+    plot.subtitle = element_text(size=10), 
+    panel.grid.minor = element_blank(),
+    plot.title.position = "plot"
+  )
+```
+
+Now this is interesting. Most of the dots are pretty well spread out, showing that maybe the more points you get doesn’t mean that more people will show up. 
+
+Indiana is the highest-scoring team in the WNBA and seems to have almost 12,000 fans at home, and their home seating capacity is a little over 17,000. But some teams are scoring high points per game but just not having a ton of fans there. This just shows even more that performance can play a role in the popularity for some teams but not all. 
+
+After looking back at WNBA attendance, national television coverage, and team scoring averages, there are a couple things that really stand out to me. The attendance really skyrocketed from 2022; more fans are showing up to games, nationally televised games are giving people a chance to watch even if they can’t go in person, and the teams' scoring averages sometimes impact attendance. 
+
+The WNBA has grown through these past years, and there's been a lot of attention drawn to this league. But the WNBA’s growth goes beyond what they do on the court. 
 
 
